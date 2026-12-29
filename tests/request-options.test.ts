@@ -68,3 +68,33 @@ describe('HttpClient — RequestOptions', () => {
     await expect(p2).rejects.toBeInstanceOf(CanceledError);
   });
 });
+
+describe('HttpClient — its own transport', () => {
+  it('every verb goes through `fetch` of the client, not the global one, with the complete address and a signal', async () => {
+    const seen: Array<[string, RequestInit]> = [];
+    const send = function (this: unknown, input: string, init: RequestInit) {
+      // A browser's `fetch` throws when called as a method of something else.
+      expect(this).toBeUndefined();
+      seen.push([input, init]);
+      return Promise.resolve(new Response('{"ok":true}', { headers: { 'Content-Type': 'application/json' } }));
+    };
+    const client = new HttpClient({ baseUrl: 'https://elsewhere.test', fetch: send });
+    expect(await (await client.get('/a', { headers: { 'If-Match': '*' } })).json()).toEqual({ ok: true });
+    await client.post('/b', { n: 1 });
+    expect(seen.map(([url, init]) => [url, init.method])).toEqual([['https://elsewhere.test/a', 'GET'], ['https://elsewhere.test/b', 'POST']]);
+    expect(new Headers(seen[0][1].headers).get('If-Match')).toBe('*');
+    expect(seen[1][1].body).toBe('{"n":1}');
+    expect(seen[0][1].signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it('a cancelled request aborts the signal the transport was given, and one request can bring its own', async () => {
+    const hang = (_: string, init: RequestInit) => new Promise<Response>((_, no) => init.signal!.addEventListener('abort', () => no(init.signal!.reason)));
+    const client = new HttpClient({ fetch: hang });
+    const stop = new AbortController();
+    const waiting = client.get('https://api.test.com/x', { signal: stop.signal });
+    setTimeout(() => stop.abort(), 5);
+    await expect(waiting).rejects.toBeInstanceOf(CanceledError);
+    const own = await client.send({ method: 'GET', baseUrl: 'https://api.test.com', path: '/x', fetch: async () => new Response('mine') });
+    expect(await own.text()).toBe('mine');
+  });
+});

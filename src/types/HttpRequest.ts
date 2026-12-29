@@ -69,7 +69,7 @@ export interface RequestOptions {
 /**
  * 파일 업로드를 위한 HTTP 요청을 표현합니다.
  */
-export interface HttpUploadRequest extends HttpClientConfig {
+export interface HttpUploadRequest extends Omit<HttpClientConfig, 'fetch'> {
   /**
    * 요청에 사용할 HTTP 메서드입니다.
    * 일반적으로 'POST' 또는 'PUT'을 사용합니다.

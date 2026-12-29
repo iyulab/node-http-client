@@ -56,7 +56,7 @@ client.interceptors.response.use(
 );
 ```
 
-Config options: `baseUrl`, `headers`, `credentials`, `mode`, `cache`, `timeout`, `keepalive`. (The `onRequest`/`onResponse`/`onError` hooks were removed in 0.13.0 — use interceptors.)
+Config options: `baseUrl`, `headers`, `credentials`, `mode`, `cache`, `timeout`, `keepalive`, `fetch` (your own transport: `(url, init) => Promise<Response>` — to refresh a token or reach another origin without replacing the global `fetch`; not used by `upload` / `download`). (The `onRequest`/`onResponse`/`onError` hooks were removed in 0.13.0 — use interceptors.)
 All options can also be overridden per-request via `client.send(request)`.
 
 ## REST Methods

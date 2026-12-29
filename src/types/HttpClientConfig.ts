@@ -69,4 +69,15 @@ export interface HttpClientConfig {
    * @warning 일부 브라우저나 데이터가 큰 경우 정상적으로 동작하지 않을 수 있습니다.
    */
   keepalive?: boolean;
+
+  /**
+   * 요청을 실제로 보내는 함수입니다. 생략하면 전역 `fetch` 를 씁니다.
+   * 토큰을 싣고 갱신하는 일, 다른 오리진으로 돌리는 일, 시험용 응답을 이 클라이언트에만 걸 때 씁니다 — 전역 `fetch` 를
+   * 바꾸면 페이지의 모든 요청이 영향을 받습니다. 주소는 완성된 문자열로, 취소는 `init.signal` 로 받습니다.
+   *
+   * @warning `upload` 는 진행률 때문에 XMLHttpRequest 로, `download` 는 `<a>` 로 보내므로 이 함수를 지나지 않습니다.
+   *
+   * @example (url, init) => fetch(url, { ...init, headers: withToken(init.headers) })
+   */
+  fetch?: (input: string, init: RequestInit) => Promise<Response>;
 }

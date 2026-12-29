@@ -55,6 +55,7 @@ export class HttpClient {
   private readonly mode?: RequestMode;
   private readonly cache?: RequestCache;
   private readonly keepalive?: boolean;
+  private readonly transport?: HttpClientConfig['fetch'];
 
   private readonly reqChain = new InterceptorChain<
     (config: RequestConfig) => RequestConfig | Promise<RequestConfig>,
@@ -111,6 +112,7 @@ export class HttpClient {
     this.mode = config.mode;
     this.cache = config.cache;
     this.keepalive = config.keepalive;
+    this.transport = config.fetch;
   }
 
   /**
@@ -256,7 +258,8 @@ export class HttpClient {
     try {
       // 6. Fetch 요청 + 응답 인터셉터 체인
       // (실패 시 rejected 핸들러가 값을 반환하면 파이프라인이 복구됨 — 예: 재시도)
-      let resPromise: Promise<HttpResponse> = fetch(url.toString(), {
+      const send = config.fetch ?? this.transport ?? fetch; // 메서드로 부르지 않는다 — 브라우저의 `fetch` 는 `this` 가 창이 아니면 던진다
+      let resPromise: Promise<HttpResponse> = send(url.toString(), {
         method: config.method,
         headers: config.headers,
         body: config.body as BodyInit | undefined,

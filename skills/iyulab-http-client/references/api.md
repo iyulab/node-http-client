@@ -13,6 +13,7 @@ All fields are optional. Used at construction and can be overridden per-request.
 | `cache` | `RequestCache` | Browser cache policy (`'default'`, `'no-store'`, etc.) |
 | `timeout` | `number` | Max request duration in ms, **including reading the body** (`json()`, `text()`, `stream()`…); triggers `CanceledError`. Does not cancel a `CancelToken` you passed |
 | `keepalive` | `boolean` | Keep request alive during page unload (not effective for `upload`) |
+| `fetch` | `(input: string, init: RequestInit) => Promise<Response>` | Sends the request instead of the global `fetch`. Gets the complete address; cancellation is `init.signal`. Not used by `upload` (XHR) and `download` (a link) |
 
 The `onRequest`/`onResponse`/`onError` hooks were removed in 0.13.0 — use `interceptors` (below).
 
@@ -197,7 +198,7 @@ interface HttpRequest extends HttpClientConfig {
 }
 ```
 
-Inherits `baseUrl`, `headers` (`HeadersInit` — plain object, `Headers` instance, or tuple array all accepted; request-level headers override instance defaults per key), `credentials`, `mode`, `cache`, `timeout`, `keepalive` from `HttpClientConfig`. `CancelToken` is a separate argument to `send()`/`get()`/etc., not a field on the request object; the standard `signal` is a field.
+Inherits `baseUrl`, `headers` (`HeadersInit` — plain object, `Headers` instance, or tuple array all accepted; request-level headers override instance defaults per key), `credentials`, `mode`, `cache`, `timeout`, `keepalive`, `fetch` from `HttpClientConfig`. `CancelToken` is a separate argument to `send()`/`get()`/etc., not a field on the request object; the standard `signal` is a field.
 
 ## HttpDownloadRequest
 

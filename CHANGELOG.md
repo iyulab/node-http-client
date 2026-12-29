@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- **`new HttpClient({ fetch })` sends the requests of one client through your own function** — to add and refresh a token, to go to
+  another origin, or to answer in a test — without replacing the page's global `fetch`. It gets the complete address and the
+  request init with the abort signal. `upload` (XMLHttpRequest) and `download` (a link) do not go through it.
+
 ## [0.15.1] - 2026-11-16
 
 ### Fixed

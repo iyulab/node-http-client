@@ -246,6 +246,7 @@ You can configure the client through the `HttpClientConfig` interface:
 | `cache` | Cache policy settings |
 | `timeout` | Request timeout in milliseconds — covers reading the body too, and never cancels a `CancelToken` you passed. For long streams use `stream({ idleTimeout })` |
 | `keepalive` | Whether to keep requests alive during page unload |
+| `fetch` | The function that sends this client's requests, `(url, init) => Promise<Response>` (default: the global `fetch`). `upload` and `download` do not go through it |
 
 ## 📄 License
 MIT © iyulab
