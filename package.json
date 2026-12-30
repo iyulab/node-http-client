@@ -43,12 +43,12 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@microsoft/api-extractor": "^7.60.2",
-    "@types/node": "^26.6.11",
+    "@microsoft/api-extractor": "^7.61.3",
+    "@types/node": "^26.6.12",
     "@vitest/ui": "^5.1.2",
-    "msw": "^3.0.10",
+    "msw": "^3.0.13",
     "typescript": "^6.0.2",
-    "vite": "^8.4.2",
+    "vite": "^8.4.6",
     "vite-plugin-dts": "^5.1.2",
     "vitest": "^5.1.2"
   }
